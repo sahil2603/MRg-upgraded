@@ -1,0 +1,271 @@
+---
+import '../styles/global.css';
+import fs from 'node:fs';
+import { SHOWS, BOARD, HUNT, STORE, LINKS, CODE } from '../data';
+const uri = (f: string) => 'data:image/webp;base64,' + fs.readFileSync('src/assets/' + f).toString('base64');
+const mrg = uri('mrg.webp');
+const usd = (n: number) => '$' + n.toLocaleString('en-US');
+const rays = Array.from({ length: 28 }, (_, i) => {
+  const a = (i / 28) * 6.2832, w = i % 2 ? .045 : .085, r = 2400, k = i % 3 ? 250 : 330;
+  const p = (t: number, d: number) => `${(Math.cos(t) * d).toFixed(0)},${(Math.sin(t) * d).toFixed(0)}`;
+  return `${p(a, k)} ${p(a - w, r)} ${p(a + w, r)}`;
+});
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MrG: seven shows a week (concept demo)</title>
+<meta name="description" content="Concept demo for MrG by Sahil Builds. A different show every day, usually from 2:30 PM CET on Kick." />
+<meta name="robots" content="noindex" />
+</head>
+<body>
+<header class="nav">
+  <div class="wrap flex items-center gap-6 h-16">
+    <a href="#top" class="dis text-2xl mr-auto">MrG</a>
+    <nav class="hidden md:flex gap-6 font-semibold" aria-label="Main">
+      <a href="#hunt">Hunt</a><a href="#board">Leaderboard</a><a href="#rewards">Rewards</a><a href="#store">Store</a>
+    </nav>
+    <a class="pill" href={LINKS.kick}><i></i><span data-status>Offline</span></a>
+    <a class="join" href="#join">Join with {CODE}</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero" aria-label="This week's shows">
+  <div class="set" aria-hidden="true"><div class="l"></div><div class="r"></div></div>
+  <svg class="burst" viewBox="-1000 -1000 2000 2000" aria-hidden="true"><g>{rays.map((p) => <polygon points={p} />)}</g></svg>
+  <img class="man" src={mrg} width="1122" height="1372" alt="MrG in headphones, grinning with one fist raised" />
+  <div class="fade" aria-hidden="true"></div>
+  <div class="bill">
+    <p class="when" data-when></p>
+    <h1 data-title>DEGEN</h1>
+    <div class="go">
+      <div class="clock num" data-clock role="timer"></div>
+      <a class="btn" data-cta href={LINKS.kick}>Follow on Kick</a>
+    </div>
+  </div>
+  <button class="remote" data-live aria-pressed="false"><i></i><span><small>Demo switch</small><b data-livetxt>Go live</b></span></button>
+  <div class="days" role="group" aria-label="Pick a day">
+    {SHOWS.map((s, i) => <button data-day={i} style={`--a:${s.accent}`}><b>{s.day}</b><span>{s.short}</span></button>)}
+  </div>
+</section>
+
+<section id="hunt" class="hunt">
+  <div class="wrap grid lg:grid-cols-[5fr_6fr] gap-10 lg:gap-16 items-center">
+    <div>
+      <h2>Call the final balance</h2>
+      <p class="mt-5 max-w-[46ch] text-lg">Eight bonuses are lined up. Lock your guess before the first one opens, then watch how close you get.</p>
+      <label class="block mt-8 font-bold" for="guess">Your guess</label>
+      <output class="dis num guess" for="guess" data-guess>$1,000</output>
+      <input id="guess" type="range" min="200" max="3000" step="10" value="1000" />
+      <div class="flex flex-wrap items-center gap-4 mt-6"><button class="btn" data-lock>Lock my guess</button></div>
+      <p class="mt-5 font-semibold min-h-[3.2em]" data-result aria-live="polite">The hunt cost $1,000 to collect.</p>
+    </div>
+    <div class="panel hlist">
+      <div class="flex justify-between items-end p-5 gap-4"><span class="font-semibold">Balance so far</span><strong class="dis num text-4xl text-lime" data-total>$0</strong></div>
+      <ol>{HUNT.map(([n, b]) => <li><span>{n}</span><small class="num">${b} bet</small><b class="num" data-pay>closed</b></li>)}</ol>
+      <p class="sample p-5">Sample hunt with made-up results.</p>
+    </div>
+  </div>
+</section>
+
+<section id="board" class="board">
+  <div class="wrap">
+    <div class="flex flex-wrap justify-between items-end gap-6">
+      <h2>$2,500 up for grabs this month</h2>
+      <p class="font-semibold text-lg">Ends in <span class="num text-lime" data-month></span></p>
+    </div>
+    <ol class="race">
+      {BOARD.map(([n, w, p], i) => (
+        <li class={i < 3 ? 'top' : ''} style={`--w:${((w / BOARD[0][1]) * 100).toFixed(1)}%`}>
+          <span class="dis pos">{i + 1}</span>
+          <div class="lane"><div class="bar"></div><div class="who"><b>{n}</b><span class="num">{usd(w)} wagered{i ? `, ${usd(BOARD[i - 1][1] - w)} behind ${BOARD[i - 1][0]}` : ''}</span></div></div>
+          <strong class="dis num prize">{usd(p)}</strong>
+        </li>))}
+    </ol>
+    <p class="sample mt-6">Standings copied from mrg.gg on 26 December 2026. 11th to 15th each win $15.</p>
+  </div>
+</section>
+
+<section id="rewards" class="rewards">
+  <div class="wrap">
+    <h2>What code {CODE} pays back</h2>
+    <div class="grid lg:grid-cols-[7fr_5fr] gap-10 lg:gap-16 mt-10 items-start">
+      <dl class="offers">
+        <div><dt class="dis">10%</dt><dd><b>Lossback</b>Lose your deposit, or part of it, and get 10% back. Paid every second Wednesday. Open a Discord ticket to claim.</dd></div>
+        <div><dt class="dis">$15</dt><dd><b>Wager reward</b>For every $5,000 you wager on the leaderboard.</dd></div>
+        <div><dt class="dis">$300</dt><dd><b>Raffle</b>Drawn every two weeks. Each $50 you deposit is one ticket.</dd></div>
+      </dl>
+      <form class="panel calc" onsubmit="return false">
+        <h3 class="text-2xl">Check what you're owed</h3>
+        <div class="grid grid-cols-2 gap-4 mt-5">
+          <label for="wag">Wagered ($)<input id="wag" inputmode="numeric" value="12000" /></label>
+          <label for="dep">Deposited ($)<input id="dep" inputmode="numeric" value="200" /></label>
+        </div>
+        <ul>
+          <li><span>Wager reward</span><b class="num" data-c="wager"></b></li>
+          <li><span>Raffle tickets</span><b class="num" data-c="tix"></b></li>
+          <li><span>Lossback if the deposit is lost</span><b class="num" data-c="loss"></b></li>
+        </ul>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="store" class="store">
+  <div class="wrap grid lg:grid-cols-[4fr_7fr] gap-10 lg:gap-14 items-start">
+    <div class="card">
+      <img src={mrg} alt="" loading="lazy" />
+      <div>
+        <h3 class="text-2xl">Dr*****ke</h3>
+        <p class="dis num pts" data-pts>2,350</p><p>points</p>
+        <ul><li><span>Leaderboard</span><b>14th</b></li><li><span>Closest hunt guess</span><b>$12 off</b></li><li><span>Shows in a row</span><b>5</b></li></ul>
+        <p class="sample">Sample viewer profile</p>
+      </div>
+    </div>
+    <div>
+      <h2>Spend your points here</h2>
+      <p class="mt-5 max-w-[52ch] text-lg">Earn points in Kick chat and buy without leaving the site. The bot confirms it on stream.</p>
+      <ul class="items">{STORE.map((s) => <li><span><b>{s.name}</b><small class="num">{s.cost.toLocaleString('en-US')} points</small></span><button class="btn" data-buy={s.cost} data-cmd={s.cmd}>Buy</button></li>)}</ul>
+      <p class="font-semibold min-h-[1.6em]" data-toast aria-live="polite"></p>
+      <p class="sample">Sample items and prices.</p>
+    </div>
+  </div>
+</section>
+
+<section id="join" class="joinus">
+  <div class="wrap text-center">
+    <h2>Say the word</h2>
+    <p class="mt-4 text-lg font-semibold" id="jt">Type MrG's code to open the door, or tap the letters.</p>
+    <div class="door" data-door>
+      <div class="keys"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-labelledby="jt" />
+        {CODE.split('').map((c) => <button tabindex="-1" aria-hidden="true" data-k={c}>{c}</button>)}</div>
+      <div class="inside" data-inside inert>
+        <p class="dis text-3xl md:text-5xl">You're in, brate</p>
+        <div class="flex flex-wrap justify-center gap-4 mt-6">
+          <a class="btn" href={LINKS.world}>Stake.com</a><a class="btn alt" href={LINKS.us}>Stake.us (US)</a><a class="btn alt" href={LINKS.de}>Stake.eu (Germany)</a>
+        </div>
+      </div>
+    </div>
+    <button class="copy" data-copy>Copy code {CODE}</button>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap grid md:grid-cols-[1fr_1fr] gap-8 py-12">
+    <div><p class="dis text-3xl">MrG</p>
+      <p class="mt-4 flex flex-wrap gap-5 font-semibold"><a href={LINKS.kick}>Kick</a><a href={LINKS.discord}>Discord</a><a href={LINKS.x}>X</a><a href={LINKS.ig}>Instagram</a></p></div>
+    <div class="text-[15px]"><p><b>18+ only.</b> Only gamble with money you can afford to lose. Free help: <a class="underline" href="https://www.begambleaware.org/">BeGambleAware.org</a>. MrG is an independent affiliate and does not run any gambling service.</p>
+      <p class="mt-4">This is a concept demo by <a class="underline" href="https://www.sahilbuilds.com/">Sahil Builds</a>, not MrG's official site.</p></div>
+  </div>
+</footer>
+
+<script>import '../scripts/main';</script>
+</body>
+</html>
+
+<style is:global>
+.nav{position:fixed;inset:0 0 auto;z-index:30;background:var(--color-ink)}
+.nav nav a:hover,footer a:hover{color:var(--color-lime)}
+.pill{display:flex;align-items:center;gap:8px;font-weight:700;min-height:44px}
+.pill i,.remote i{width:12px;height:12px;border-radius:50%;background:#8d7a99}
+.live .pill i{background:var(--color-red);box-shadow:0 0 0 4px #ff1f2e55}
+.join{background:var(--color-lime);color:var(--color-ink);font-weight:800;padding:10px 16px;white-space:nowrap}
+
+.hero{--a:#ff1f2e;position:relative;height:100svh;min-height:680px;max-height:1005px;padding-top:64px;overflow:hidden;background:var(--color-ink);isolation:isolate}
+/* The art is never drawn above its real 941px height, so it stays sharp on wide screens. */
+.set{position:absolute;inset:64px 0 0;background:#460b5a;transition:filter .5s}
+.set div{position:absolute;top:0;height:max(100%,680px);max-height:941px;aspect-ratio:752/941;background-size:cover}
+.set .l{left:-10px;aspect-ratio:760/941;background-image:url(../assets/left.webp);mask-image:linear-gradient(90deg,#000 62%,transparent)}
+.set .r{right:-10px;background-image:url(../assets/right.webp);background-position:right;mask-image:linear-gradient(270deg,#000 62%,transparent)}
+.set[data-art=mon]{background:#012a33}
+.set[data-art=mon] .l{background-image:url(../assets/mon-left.webp)}
+.set[data-art=mon] .r{background-image:url(../assets/mon-right.webp)}
+.live .set{animation:flick 3.2s steps(1) infinite}
+@keyframes flick{0%,100%{opacity:1}46%{opacity:.86}48%{opacity:1}52%{opacity:.9}54%{opacity:1}}
+.burst{position:absolute;left:50%;top:38%;width:1900px;height:1900px;margin:-950px 0 0 -950px;fill:var(--color-lime);opacity:0;pointer-events:none;overflow:visible}
+.man{position:absolute;left:50%;top:84px;height:calc(100% - 220px);width:auto;max-width:none;translate:-50% 0;filter:drop-shadow(0 0 1px #000)}
+.fade{position:absolute;inset:auto 0 0;height:60%;background:linear-gradient(transparent 72%,var(--color-ink) 88%),radial-gradient(ellipse 36% 78% at 50% 96%,#10031af2 45%,transparent)}
+.bill{position:absolute;inset:auto 0 96px;text-align:center;padding-inline:16px}
+.when{display:inline-block;font-weight:700;font-size:18px;background:var(--color-ink);padding:4px 14px;text-wrap:balance}
+.hero h1{margin:6px auto 0;rotate:-2deg;line-height:.94;white-space:nowrap;color:var(--color-paper);-webkit-text-stroke:.13em var(--color-ink);paint-order:stroke fill;filter:drop-shadow(.055em .055em 0 var(--a))}
+.hero h1 span{display:block}
+.go{display:flex;justify-content:center;align-items:center;gap:28px;margin-top:32px;flex-wrap:wrap}
+.clock{display:flex;gap:16px;font:400 34px/1 var(--font-display)}
+.clock small{font:600 14px var(--font-body);margin-left:3px}
+.days{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:repeat(7,1fr);background:var(--color-ink)}
+.days button{min-height:76px;padding:10px 6px;border-top:5px solid transparent;color:#d9c6e6;line-height:1.25;transition:background .2s}
+.days b{display:block;font-size:17px;color:#fff}.days span{font-size:14px}
+.days button:hover{background:#2a0f3b}
+.days button[aria-pressed=true]{border-color:var(--a);background:color-mix(in srgb,var(--a) 34%,var(--color-ink));color:#fff}
+
+section:not(.hero){padding-block:clamp(72px,10vw,136px)}
+.hunt{background:var(--color-blue);color:var(--color-ink)}
+.guess{display:block;font-size:clamp(56px,8vw,104px);line-height:1.1}
+input[type=range]{appearance:none;width:100%;height:44px;background:none;margin-top:8px}
+input[type=range]::-webkit-slider-runnable-track{height:14px;background:var(--color-ink)}
+input[type=range]::-moz-range-track{height:14px;background:var(--color-ink)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:34px;height:44px;margin-top:-15px;background:var(--color-lime);border:3px solid var(--color-ink)}
+input[type=range]::-moz-range-thumb{width:30px;height:40px;border-radius:0;background:var(--color-lime);border:3px solid var(--color-ink)}
+.hunt :focus-visible,.joinus :focus-visible{outline-color:var(--color-ink)}
+.hlist{color:var(--color-paper)}
+.hlist li{display:grid;grid-template-columns:minmax(0,1fr) auto 92px;gap:14px;align-items:center;padding:12px 20px;border-top:1px solid #3a2050;transition:background .2s}
+.hlist li small{color:#c9b3d8;font-size:14px}.hlist li b{text-align:right;color:#a48fb3;font-weight:600}
+.hlist li.on{background:#4a1068}.hlist li.done b{color:var(--color-lime);font-weight:800}
+
+.board{background:var(--color-violet)}.board h2{max-width:14ch}
+.race{margin-top:44px;display:grid;gap:8px}
+.race li{display:grid;grid-template-columns:56px minmax(0,1fr) 148px;align-items:center;gap:14px}
+.pos{font-size:26px;text-align:right}.prize{font-size:22px;text-align:right}
+.lane{position:relative;background:var(--color-deep);min-height:54px;display:flex;align-items:center}
+.bar{position:absolute;inset:0 auto 0 0;width:var(--w);background:#7420a3;transform-origin:left}
+.who{position:relative;padding:8px 16px;display:flex;flex-wrap:wrap;column-gap:14px;line-height:1.3}.who span{color:#eddcf7;font-size:15px}
+.top .lane{min-height:80px}.top .bar{background:#b01fd0}.top:first-child .bar{background:var(--color-red)}
+.top .who b{font-size:22px}.top .who span{color:#fff}.top .pos{font-size:44px}.top .prize{font-size:30px;color:var(--color-lime)}
+
+.rewards{background:var(--color-paper);color:var(--color-ink)}
+.offers>div{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:24px;align-items:center;padding-block:22px;border-top:3px solid var(--color-ink)}
+.offers dt{font-size:clamp(46px,5.4vw,76px);color:#7a14a6}.offers dd b{display:block;font-size:21px}
+.calc{color:var(--color-paper);padding:28px}.calc label{font-weight:600}
+.calc input{display:block;width:100%;height:52px;margin-top:6px;padding:0 14px;background:var(--color-paper);color:var(--color-ink);font-weight:700}
+.calc li{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding-block:12px;border-top:1px solid #4b2f5f}.calc ul{margin-top:24px}
+.calc li b{font:400 26px var(--font-display);color:var(--color-lime)}
+
+.store{background:var(--color-violet)}
+.card{background:var(--color-pink);color:var(--color-ink);border:3px solid var(--color-ink);overflow:hidden}
+.card img{height:270px;width:100%;object-fit:cover;object-position:50% 4%;background:var(--color-lime);border-bottom:3px solid var(--color-ink)}
+.card>div{padding:22px 24px}.pts{font-size:64px;margin-top:8px}
+.card li{display:flex;justify-content:space-between;padding-block:9px;border-top:2px solid var(--color-ink)}.card ul{margin-block:16px}
+.items{margin-block:28px 18px}.items li{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:15px;border-top:2px solid #6d2f8f}
+.items b{font-size:20px;display:block}.items small{font-size:15px;color:#e6d2f2}
+
+.joinus{background:var(--color-red);color:var(--color-ink);overflow:hidden}
+.door{position:relative;margin-top:44px;min-height:clamp(150px,22vw,270px);display:grid;place-items:center}
+.keys{grid-area:1/1;position:relative;display:flex;gap:clamp(5px,1vw,14px);width:min(100%,1080px)}
+.keys input{position:absolute;inset:0;opacity:0;pointer-events:none}
+.keys button{flex:1;aspect-ratio:.86;background:var(--color-ink);color:#5b1a2c;font:400 clamp(38px,12vw,150px)/1 var(--font-display);transition:color .15s,background .15s}
+.keys button.lit{background:var(--color-lime);color:var(--color-ink)}
+.keys:focus-within button:not(.lit){color:#a02b41}
+.inside{grid-area:1/1;opacity:0}
+.copy{margin-top:34px;font-weight:700;text-decoration:underline;text-underline-offset:4px;min-height:44px}
+footer{background:var(--color-ink);padding-bottom:70px}
+.remote{position:absolute;right:18px;bottom:96px;z-index:40;display:flex;align-items:center;gap:12px;text-align:left;padding:10px 18px;background:var(--color-paper);color:var(--color-ink);border:3px solid var(--color-ink);line-height:1.2}
+.remote small{display:block;font-size:13px}.remote b{font-size:17px}
+.live .remote{background:var(--color-red);color:#fff}.live .remote i{background:#fff}
+
+@media(max-width:760px){
+  .pill{margin-right:0}.nav .wrap{gap:14px}.join{padding:10px 12px;font-size:15px}
+  .hero{min-height:640px}.set .l{left:-190px}.set .r{right:-190px}
+  .man{height:auto;width:min(112vw,470px);top:78px}
+  .bill{bottom:92px}.go{gap:14px 20px;margin-top:16px}.clock{font-size:26px;gap:12px}.when{font-size:16px}
+  .days{display:flex;overflow-x:auto;scrollbar-width:none}.days button{flex:0 0 112px}
+  .race li{grid-template-columns:30px minmax(0,1fr) 80px;gap:8px}.top .pos{font-size:28px}.pos{font-size:18px}.prize{font-size:16px}.top .prize{font-size:18px}.who{padding:8px 10px}
+  .offers>div{grid-template-columns:1fr;gap:6px}
+  .hlist li{grid-template-columns:minmax(0,1fr) auto 70px;gap:10px;padding-inline:14px}
+  .remote{right:12px;bottom:auto;top:76px;padding:7px 12px}
+  .days button{flex:0 0 auto;padding-inline:16px;white-space:nowrap}
+}
+</style>

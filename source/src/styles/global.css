@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@import "@fontsource/dela-gothic-one/latin-400.css";
+@font-face{font-family:Onest;src:url("@fontsource-variable/onest/files/onest-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@theme{
+  --font-display:"Dela Gothic One",Impact,sans-serif; --font-body:Onest,system-ui,sans-serif;
+  --color-ink:#10031a; --color-violet:#3b0b57; --color-deep:#260638; --color-blue:#2bb0e6; --color-pink:#f23cff; --color-lime:#d9ff2f; --color-red:#ff1f2e; --color-paper:#fbf4ff;
+}
+@layer base{
+  html{scroll-behavior:smooth;scroll-padding-top:72px}
+  body{background:var(--color-deep);color:var(--color-paper);font:400 17px/1.55 var(--font-body);overflow-x:clip}
+  h1,h2,h3,.dis{font-family:var(--font-display);font-weight:400;line-height:1.02;letter-spacing:-.01em}
+  h2{font-size:clamp(38px,6vw,76px);text-wrap:balance}
+  :focus-visible{outline:3px solid var(--color-lime);outline-offset:3px}
+  button,a,label{touch-action:manipulation} button{cursor:pointer}
+  input{font:inherit;font-size:max(16px,1em)}
+}
+.wrap{width:min(1240px,100% - 40px);margin-inline:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border:3px solid var(--color-ink);background:var(--color-lime);color:var(--color-ink);font-weight:800;box-shadow:5px 5px 0 var(--color-ink);transition:transform .12s,box-shadow .12s;white-space:nowrap}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--color-ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--color-ink)}
+.btn.alt{background:var(--color-paper)} .btn:disabled{opacity:.55;cursor:default}
+.panel{background:var(--color-ink);border:3px solid var(--color-ink)}
+.num{font-variant-numeric:tabular-nums}
+.sample{font-size:14px;opacity:.85}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
