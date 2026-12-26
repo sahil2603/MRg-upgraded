@@ -1,9 +1,7 @@
 ---
 import '../styles/global.css';
-import fs from 'node:fs';
 import { SHOWS, BOARD, HUNT, STORE, LINKS, CODE } from '../data';
-const uri = (f: string) => 'data:image/webp;base64,' + fs.readFileSync('src/assets/' + f).toString('base64');
-const mrg = uri('mrg.webp');
+const mrg = 'art/mrg.webp';
 const usd = (n: number) => '$' + n.toLocaleString('en-US');
 const rays = Array.from({ length: 28 }, (_, i) => {
   const a = (i / 28) * 6.2832, w = i % 2 ? .045 : .085, r = 2400, k = i % 3 ? 250 : 330;
@@ -19,6 +17,7 @@ const rays = Array.from({ length: 28 }, (_, i) => {
 <title>MrG: seven shows a week (concept demo)</title>
 <meta name="description" content="Concept demo for MrG by Sahil Builds. A different show every day, usually from 2:30 PM CET on Kick." />
 <meta name="robots" content="noindex" />
+<link rel="preload" as="image" href="art/mrg.webp" fetchpriority="high" />
 </head>
 <body>
 <header class="nav">
@@ -36,7 +35,7 @@ const rays = Array.from({ length: 28 }, (_, i) => {
 <section class="hero" aria-label="This week's shows">
   <div class="set" aria-hidden="true"><div class="l"></div><div class="r"></div></div>
   <svg class="burst" viewBox="-1000 -1000 2000 2000" aria-hidden="true"><g>{rays.map((p) => <polygon points={p} />)}</g></svg>
-  <img class="man" src={mrg} width="1122" height="1372" alt="MrG in headphones, grinning with one fist raised" />
+  <div class="spot"><img class="man" src={mrg} width="1122" height="1372" alt="MrG in headphones, grinning with one fist raised" /></div>
   <div class="fade" aria-hidden="true"></div>
   <div class="bill">
     <p class="when" data-when></p>
@@ -179,15 +178,14 @@ const rays = Array.from({ length: 28 }, (_, i) => {
 /* The art is never drawn above its real 941px height, so it stays sharp on wide screens. */
 .set{position:absolute;inset:64px 0 0;background:#460b5a;transition:filter .5s}
 .set div{position:absolute;top:0;height:max(100%,680px);max-height:941px;aspect-ratio:752/941;background-size:cover}
-.set .l{left:-10px;aspect-ratio:760/941;background-image:url(../assets/left.webp);mask-image:linear-gradient(90deg,#000 62%,transparent)}
-.set .r{right:-10px;background-image:url(../assets/right.webp);background-position:right;mask-image:linear-gradient(270deg,#000 62%,transparent)}
-.set[data-art=mon]{background:#012a33}
-.set[data-art=mon] .l{background-image:url(../assets/mon-left.webp)}
-.set[data-art=mon] .r{background-image:url(../assets/mon-right.webp)}
+.set .l{left:-10px;aspect-ratio:760/941;mask-image:linear-gradient(90deg,#000 62%,transparent)}
+.set .r{right:-10px;background-position:right;mask-image:linear-gradient(270deg,#000 62%,transparent)}
 .live .set{animation:flick 3.2s steps(1) infinite}
 @keyframes flick{0%,100%{opacity:1}46%{opacity:.86}48%{opacity:1}52%{opacity:.9}54%{opacity:1}}
 .burst{position:absolute;left:50%;top:38%;width:1900px;height:1900px;margin:-950px 0 0 -950px;fill:var(--color-lime);opacity:0;pointer-events:none;overflow:visible}
-.man{position:absolute;left:50%;top:84px;height:calc(100% - 220px);width:auto;max-width:none;translate:-50% 0;filter:drop-shadow(0 0 1px #000)}
+/* .spot centres him; .man is the part that animates, so a late image load cannot shift him. */
+.spot{position:absolute;left:50%;top:84px;height:calc(100% - 220px);aspect-ratio:1122/1372;translate:-50% 0}
+.man{width:100%;height:100%;max-width:none}
 .fade{position:absolute;inset:auto 0 0;height:60%;background:linear-gradient(transparent 72%,var(--color-ink) 88%),radial-gradient(ellipse 36% 78% at 50% 96%,#10031af2 45%,transparent)}
 .bill{position:absolute;inset:auto 0 96px;text-align:center;padding-inline:16px}
 .when{display:inline-block;font-weight:700;font-size:18px;background:var(--color-ink);padding:4px 14px;text-wrap:balance}
@@ -259,7 +257,7 @@ footer{background:var(--color-ink);padding-bottom:70px}
 @media(max-width:760px){
   .pill{margin-right:0}.nav .wrap{gap:14px}.join{padding:10px 12px;font-size:15px}
   .hero{min-height:640px}.set .l{left:-190px}.set .r{right:-190px}
-  .man{height:auto;width:min(112vw,470px);top:78px}
+  .spot{height:auto;width:min(112vw,470px);top:78px}
   .bill{bottom:92px}.go{gap:14px 20px;margin-top:16px}.clock{font-size:26px;gap:12px}.when{font-size:16px}
   .days{display:flex;overflow-x:auto;scrollbar-width:none}.days button{flex:0 0 112px}
   .race li{grid-template-columns:30px minmax(0,1fr) 80px;gap:8px}.top .pos{font-size:28px}.pos{font-size:18px}.prize{font-size:16px}.top .prize{font-size:18px}.who{padding:8px 10px}

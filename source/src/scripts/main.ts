@@ -46,11 +46,21 @@ const tick = () => {
   const n = new Date(), [d, h, m] = split(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1) - +n);
   $('[data-month]').textContent = `${d}d ${h}h ${m}m`;
 };
+// Swap the studio only once both halves are decoded, so a day never flashes empty.
+const art: Record<string, Promise<unknown>> = {};
+const load = (a: string) => (art[a] ??= Promise.all(['l', 'r'].map((x) => { const i = new Image(); i.src = `art/${a}-${x}.webp`; return i.decode().catch(() => {}); })));
+const dress = async (s: (typeof SHOWS)[number]) => {
+  await load(s.art);
+  if (s !== SHOWS[day]) return;
+  const set = $('.set');
+  set.style.backgroundColor = s.base;
+  set.style.filter = `hue-rotate(${s.hue}deg) saturate(${live ? s.sat * 1.25 : s.sat}) brightness(${live ? s.lum * 1.3 : s.lum})`;
+  $('.set .l').style.backgroundImage = `url(art/${s.art}-l.webp)`; $('.set .r').style.backgroundImage = `url(art/${s.art}-r.webp)`;
+};
 const paint = () => {
   const s = SHOWS[day]; target = nextStart(day);
   $('.hero').style.setProperty('--a', s.accent);
-  $('.set').dataset.art = s.art ?? 'degen';
-  $('.set').style.filter = `hue-rotate(${s.hue}deg) saturate(${live ? s.sat * 1.25 : s.sat}) brightness(${live ? s.lum * 1.3 : s.lum})`;
+  dress(s);
   title.innerHTML = s.lines.map((l) => `<span>${l}</span>`).join('');
   all('[data-day]').forEach((b, i) => b.setAttribute('aria-pressed', String(i === day)));
   const strip = $('.days'), on = strip.children[day] as HTMLElement;
@@ -96,6 +106,9 @@ if (!calm && matchMedia('(hover:hover)').matches) {
 paint();
 document.fonts.ready.then(fit); addEventListener('resize', fit); setInterval(tick, 1000);
 if (!calm) { gsap.from('.man', { y: 90, opacity: 0, duration: .6, ease: 'power3.out' }); setTimeout(slam, 260); }
+
+// The other studios load quietly once the page is up.
+addEventListener('load', () => setTimeout(() => SHOWS.forEach((s) => load(s.art)), 800));
 
 /* ---------- hunt ---------- */
 const range = $<HTMLInputElement>('#guess'), lock = $<HTMLButtonElement>('[data-lock]'), res = $('[data-result]'), rows = all('.hlist li');
