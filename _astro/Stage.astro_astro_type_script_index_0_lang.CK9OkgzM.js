@@ -1,0 +1,1 @@
+import{S as e,a,s as n,t}from"./lib.n7c6q_Ab.js";var i=t(`[data-stage]`),r=()=>n(i,+i.dataset.stage);r(),addEventListener(`live`,r),a||(e.fromTo(`.head .poster span`,{scale:1.9,opacity:0},{scale:1,opacity:1,duration:.36,ease:`power4.in`,stagger:.12,delay:.15}),e.from(`.head .sub`,{opacity:0,y:16,delay:.7,duration:.4}));

@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro'; import Stage from '../components/Stage.astro';
+import { SHOWS, ABOUT } from '../data';
+---
+<Base page="shows" title="MrG's seven shows (concept demo)" blurb="MrG's weekly stream schedule. Concept demo by Sahil Builds.">
+<Stage show={1} title={['Seven shows', 'a week']}><p>Usually live from 2:30 PM CET, which is <b data-mine></b> for you.</p></Stage>
+<section class="week" aria-label="The week">{SHOWS.map((s, i) => (
+  <article data-i={i} tabindex="0" style={`--a:${s.accent}`}>
+    <i class={i % 2 ? 'rt' : ''} style={`background-image:url(art/${s.art}-${i % 2 ? 'r' : 'l'}.webp);background-color:${s.base}`}></i>
+    <div><p class="dayname">{s.full} <span data-tag></span></p><h2>{s.lines.join(s.day === 'Sun' ? ' / ' : ' ')}</h2><p class="txt">{ABOUT[i]}</p><p class="txt num font-bold" data-cd></p></div>
+  </article>))}</section>
+</Base>
+<script>
+import { $, all, nextStart, upNext, split, localTime, gsap, calm, onView } from '../lib';
+const next = upNext(), arts = all('.week article'); $('[data-mine]').textContent = localTime(nextStart(next));
+const open = (a: HTMLElement) => arts.forEach((x) => x.classList.toggle('on', x === a)); open(arts[next]); $('[data-tag]', arts[next]).textContent = 'is next';
+arts.forEach((a) => { a.onpointerenter = a.onfocus = a.onclick = () => open(a); });
+const t = () => arts.forEach((a, i) => { const [d, h, m, s] = split(nextStart(i) - Date.now()); $('[data-cd]', a).textContent = `Starts in ${d ? d + 'd ' : ''}${h}h ${m}m ${s}s`; }); t(); setInterval(t, 1000);
+if (!calm) { gsap.set(arts, { yPercent: (i) => (i % 2 ? 100 : -100) }); onView($('.week'), () => gsap.to(arts, { yPercent: 0, duration: .7, stagger: .07, ease: 'power4.out', clearProps: 'transform' }), .15); }
+</script>

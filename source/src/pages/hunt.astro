@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro'; import Stage from '../components/Stage.astro';
+import { HUNT } from '../data';
+---
+<Base page="hunt" title="Call the final balance: MrG (concept demo)" blurb="Guess the final balance of a sample bonus hunt. Concept demo by Sahil Builds.">
+<Stage show={0} title={['Call the', 'balance']}><p>Eight bonuses, one guess. Lock it before the first one opens.</p></Stage>
+<section class="hunt"><div class="wrap">
+  <div class="grid md:grid-cols-[1fr_auto] gap-6 items-end">
+    <div><label class="font-bold" for="guess">Your guess</label><output class="dis num guess block" for="guess" data-guess>$1,000</output></div>
+    <button class="btn big" data-lock>Lock my guess</button>
+  </div>
+  <input id="guess" type="range" min="200" max="3000" step="10" value="1000" />
+  <div class="meter"><div class="fill"></div><div class="flag"><span>You</span></div><strong class="dis num" data-total>$0</strong></div>
+  <p class="res" data-result aria-live="polite">The hunt cost $1,000 to collect. The bar shows the balance climbing towards your flag.</p>
+  <ol class="cards">{HUNT.map(([n, b]) => <li><div class="flip"><div class="face"><span class="dis">?</span><b>{n}</b><small class="num">${b} bet</small></div><div class="face back"><b>{n}</b><strong class="dis num" data-pay>$0</strong><small class="num" data-x></small></div></div></li>)}</ol>
+  <p class="sample mt-8">Sample hunt with made-up results.</p>
+</div></section>
+</Base>
+<script>
+import { HUNT } from '../data';
+import { $, all, usd, wait, count, gsap, calm, burstFrom } from '../lib';
+const range = $<HTMLInputElement>('#guess'), lock = $<HTMLButtonElement>('[data-lock]'), res = $('[data-result]'), cards = all('.cards li'), total = $('[data-total]'), MAX = 3000;
+const flag = () => { $('[data-guess]').textContent = usd(+range.value); $('.flag').style.left = (+range.value / MAX) * 100 + '%'; }; range.oninput = flag; flag();
+let played = false;
+if (!calm) gsap.from(cards, { rotation: () => gsap.utils.random(-25, 25), y: -260, opacity: 0, duration: .5, stagger: .07, delay: .6, ease: 'back.out(1.4)' });
+lock.onclick = async () => {
+  if (played) { played = false; range.disabled = false; cards.forEach((c) => (c.className = '')); total.textContent = '$0'; gsap.set('.fill', { scaleX: 0 }); lock.textContent = 'Lock my guess'; res.textContent = 'Fresh hunt. It cost $1,000 to collect.'; return; }
+  range.disabled = lock.disabled = true; lock.textContent = 'Opening'; res.textContent = `Locked at ${usd(+range.value)}. Good luck.`; gsap.fromTo('.flag', { scale: 1.6 }, { scale: 1, duration: .4, ease: 'bounce.out' });
+  let sum = 0;
+  for (let i = 0; i < cards.length; i++) {
+    const c = cards[i], pay = $('[data-pay]', c), x = 8 + 210 * Math.random() ** 2.4, win = Math.round(HUNT[i][1] * x), big = win >= 200;
+    c.className = 'shake'; await wait(420); c.className = 'open'; $('[data-x]', c).textContent = Math.round(x) + 'x'; count(pay, win, '$', big ? 1 : .5); await wait(big ? 900 : 480);
+    count(total, sum + win, '$', .5, sum); sum += win; gsap.to('.fill', { scaleX: Math.min(1, sum / MAX), duration: calm ? 0 : .5, ease: 'power3.out' });
+    if (big) { c.classList.add('hit'); burstFrom(c, 34, 12); if (!calm) gsap.fromTo('.cards', { x: -7 }, { x: 0, duration: .5, ease: 'elastic.out(1.4,.2)' }); await wait(420); }
+  }
+  await wait(500); const off = Math.abs(sum - +range.value);
+  res.textContent = off ? `Final balance ${usd(sum)}. You were ${usd(off)} off. On stream, the closest guess in chat takes the prize.` : `Final balance ${usd(sum)}. Dead on.`;
+  if (off <= 100) burstFrom($('.flag'), 110, 18); played = true; lock.disabled = false; lock.textContent = 'Play again';
+};
+</script>

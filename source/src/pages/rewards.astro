@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro'; import Stage from '../components/Stage.astro';
+import { CODE } from '../data';
+---
+<Base page="rewards" title={`What code ${CODE} pays back: MrG (concept demo)`} blurb="Lossback, wager rewards and the raffle. Concept demo by Sahil Builds.">
+<Stage show={2} title={['Get paid', 'back']}><p>Three rewards for playing on Stake under code {CODE}.</p></Stage>
+<section class="rewards"><div class="wrap rw">
+  <div><h2>10% lossback</h2><p>Lose your deposit, or part of it, and get 10% back. Paid every second Wednesday. Open a Discord ticket to claim.</p></div>
+  <div class="demo coins" aria-hidden="true">{Array.from({ length: 10 }, () => <i></i>)}<b class="dis num" data-lb>$100 in</b></div>
+</div></section>
+<section class="hunt"><div class="wrap rw">
+  <div><h2>$15 per $5,000 wagered</h2><p>Every $5,000 you wager on the leaderboard adds $15.</p></div>
+  <div class="demo track" aria-hidden="true"><b class="dis num" data-wg>$0</b><div class="tube2"><div></div></div><strong class="dis">+$15</strong></div>
+</div></section>
+<section class="store"><div class="wrap rw">
+  <div><h2>$300 raffle</h2><p>Drawn every two weeks. Each $50 you deposit is one ticket in the drum.</p>
+    <div class="grid grid-cols-2 gap-4 mt-6 calcin"><label for="dep">Deposited ($)<input id="dep" inputmode="numeric" value="600" /></label><label for="wag">Wagered ($)<input id="wag" inputmode="numeric" value="12000" /></label></div>
+    <ul class="sums"><li><span>Raffle tickets</span><b class="num" data-c="tix"></b></li><li><span>Wager reward</span><b class="num" data-c="wager"></b></li><li><span>Lossback if the deposit is lost</span><b class="num" data-c="loss"></b></li></ul></div>
+  <div class="text-center"><canvas id="drum" width="960" height="960" aria-label="A raffle drum filled with your tickets"></canvas><button class="btn mt-4" data-draw>Draw a ticket</button><p class="mt-4 font-semibold min-h-[1.6em]" data-tk aria-live="polite">Sample draw. One lime ticket is one of yours.</p></div>
+</div></section>
+</Base>
+<script>
+import { $, all, usd, gsap, calm, onView, burstFrom, count } from '../lib';
+if (!calm) {
+  const c = all('.coins i'), lb = $('[data-lb]');
+  onView($('.coins'), () => { gsap.timeline({ repeat: -1, repeatDelay: 1.4 }).call(() => { lb.textContent = '$100 in'; }).fromTo(c, { y: -320, opacity: 0, rotation: 0 }, { y: 0, opacity: 1, duration: .5, stagger: .06, ease: 'bounce.out' }).to(c, { y: 380, rotation: 200, duration: .5, stagger: .05, ease: 'power2.in' }, '+=.7').call(() => { lb.textContent = 'Gone'; }).set(c[5], { y: -320, rotation: 0, scale: 1 }, '+=.5').to(c[5], { y: 0, scale: 1.7, duration: .7, ease: 'bounce.out' }).call(() => { lb.textContent = '$10 back'; }, [], '<.3').to(c[5], { scale: 1, opacity: 0, duration: .3 }, '+=1.4'); });
+  const w = $('[data-wg]');
+  onView($('.track'), () => { const v = { n: 0 }; gsap.timeline({ repeat: -1, repeatDelay: 1 }).set('.track strong', { scale: 0 }).fromTo(v, { n: 0 }, { n: 5000, duration: 2.6, ease: 'power1.inOut', onUpdate: () => { w.textContent = usd(v.n); $('.tube2 div').style.transform = `scaleX(${v.n / 5000})`; } }).to('.track strong', { scale: 1, rotation: -6, duration: .5, ease: 'back.out(3)' }).fromTo('.tube2', { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1.5,.2)' }, '<'); });
+}
+const val = (s: string) => Math.max(0, Number($<HTMLInputElement>(s).value.replace(/[^\d.]/g, '')) || 0);
+const cv = $<HTMLCanvasElement>('#drum'), g = cv.getContext('2d')!, R = 420; type T = { x: number; y: number; vx: number; vy: number; r: number; me: boolean };
+let tk: T[] = [], spin = .022, seen = false;
+const calc = () => { const n = Math.floor(val('#dep') / 50); $('[data-c=wager]').textContent = usd(Math.floor(val('#wag') / 5000) * 15); $('[data-c=tix]').textContent = n.toLocaleString('en-US'); $('[data-c=loss]').textContent = '$' + (val('#dep') * .1).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const mine = Math.min(60, n); tk = tk.filter((t) => !t.me).slice(0, 34); while (tk.length < 34) tk.push(make(false)); for (let i = 0; i < mine; i++) tk.push(make(true)); if (calm) frame(0); };
+const make = (me: boolean): T => { const a = Math.random() * 6.28, d = Math.random() * R * .7; return { x: Math.cos(a) * d, y: Math.sin(a) * d, vx: 0, vy: 0, r: a, me }; };
+let ang = 0;
+const frame = (t: number) => { if (!calm) requestAnimationFrame(frame); if (!seen && !calm) return; ang += spin; g.clearRect(0, 0, 960, 960); g.save(); g.translate(480, 480);
+  g.fillStyle = '#10031a'; g.beginPath(); g.arc(0, 0, R + 44, 0, 7); g.fill(); g.fillStyle = '#5a1580'; g.beginPath(); g.arc(0, 0, R + 18, 0, 7); g.fill();
+  g.strokeStyle = '#f23cff'; g.lineWidth = 12; for (let i = 0; i < 8; i++) { const a = ang + (i * Math.PI) / 4; g.beginPath(); g.moveTo(Math.cos(a) * (R + 18), Math.sin(a) * (R + 18)); g.lineTo(Math.cos(a) * (R - 70), Math.sin(a) * (R - 70)); g.stroke(); }
+  for (const p of tk) { p.vy += .5; p.x += p.vx; p.y += p.vy; p.vx *= .995; const d = Math.hypot(p.x, p.y); if (d > R - 26) { const nx = p.x / d, ny = p.y / d, dot = p.vx * nx + p.vy * ny; p.x = nx * (R - 26); p.y = ny * (R - 26); p.vx = (p.vx - 1.55 * dot * nx) * .96 - ny * spin * 95 + (Math.random() - .5); p.vy = (p.vy - 1.55 * dot * ny) * .96 + nx * spin * 95 - Math.random() * spin * 260; } p.r += p.vx * .006; }
+  tk.forEach((p) => { g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = '#10031a'; g.fillRect(-35, -20, 70, 40); g.fillStyle = p.me ? '#d9ff2f' : '#c9a5e0'; g.fillRect(-30, -15, 60, 30); g.fillStyle = '#10031a'; g.fillRect(12, -15, 3, 30); g.restore(); }); g.restore(); };
+new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(cv); $('#wag').oninput = $('#dep').oninput = calc; calc(); if (!calm) requestAnimationFrame(frame);
+const btn = $<HTMLButtonElement>('[data-draw]'); btn.onclick = () => { btn.disabled = true; $('[data-tk]').textContent = 'Spinning the drum'; gsap.to({}, { duration: calm ? .05 : 2, onStart: () => { spin = .1; }, onComplete: () => { spin = .022; const w = tk[(Math.random() * tk.length) | 0]; $('[data-tk]').textContent = w.me ? 'A lime ticket. One of yours wins this sample draw.' : 'Not yours this time. This is only a sample draw.'; if (w.me) burstFrom(cv, 90, 17); btn.disabled = false; } }); };
+void count;
+</script>

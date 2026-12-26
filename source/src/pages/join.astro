@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro'; import { LINKS, CODE } from '../data';
+---
+<Base page="join" title={`Join MrG with code ${CODE} (concept demo)`} blurb={`Join Stake under code ${CODE}. Concept demo by Sahil Builds.`}>
+<section class="stage doorway" data-door>
+  <div class="set" aria-hidden="true"><div class="l"></div><div class="r"></div></div><canvas class="air" aria-hidden="true"></canvas>
+  <div class="inside" data-inside inert><img src="art/mrg.webp" alt="" /><h1 class="poster"><span>You're in, brate</span></h1><p>Pick your Stake site. The code is already in the link.</p>
+    <div class="flex flex-wrap justify-center gap-4 mt-5"><a class="btn" href={LINKS.world}>Stake.com</a><a class="btn alt" href={LINKS.us}>Stake.us (US)</a><a class="btn alt" href={LINKS.de}>Stake.eu (Germany)</a></div></div>
+  <div class="gate a" aria-hidden="true"></div><div class="gate b" aria-hidden="true"></div>
+  <div class="knock"><h2 class="poster"><span>Say the word</span></h2><p id="jt">Type MrG's code to open the door, or tap the letters.</p>
+    <div class="keys"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-labelledby="jt" />{CODE.split('').map((c, i) => <button data-k={c} style={`--d:${i * .14}s`} aria-label={`Letter ${c}`}>{c}</button>)}</div>
+    <button class="copy" data-copy>Copy code {CODE}</button></div>
+</section>
+</Base>
+<script>
+import { CODE } from '../data'; import { $, all, gsap, calm, dress, burst, burstFrom } from '../lib';
+dress($('[data-door]'), 5); addEventListener('live', () => dress($('[data-door]'), 5));
+const box = $<HTMLInputElement>('#code'), keys = all('[data-k]'), D = calm ? 0 : 1; let n = 0;
+const light = (c: string) => { if (n >= 5) return; if (c.toUpperCase() !== CODE[n]) { if (!calm) gsap.fromTo('.keys', { x: -10 }, { x: 0, duration: .4, ease: 'elastic.out(1.5,.2)' }); return; }
+  const k = keys[n]; k.classList.add('lit'); if (!calm) { gsap.fromTo(k, { y: -34, rotation: gsap.utils.random(-12, 12) }, { y: 0, rotation: 0, duration: .5, ease: 'bounce.out' }); burstFrom(k, 14, 8); }
+  if (++n < 5) return; box.blur(); box.disabled = true; $('[data-inside]').inert = false; $('.knock').inert = true;
+  gsap.timeline({ delay: .45 * D }).to('.knock', { scale: .8, opacity: 0, duration: .3 * D }).to('.gate', { x: (i) => (i ? 4 : -4), duration: .05 * D, repeat: 7, yoyo: true }, '<').to('.gate.a', { xPercent: -112, duration: .8 * D, ease: 'power4.inOut' }).to('.gate.b', { xPercent: 112, duration: .8 * D, ease: 'power4.inOut' }, '<').set('.knock,.gate', { display: 'none' })
+    .fromTo('.inside', { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .5 * D, ease: 'back.out(1.8)' }, '-=.35').call(() => burst(innerWidth / 2, innerHeight * .7, 120, 20), [], '<.1'); };
+box.oninput = () => { [...box.value].forEach(light); box.value = ''; };
+addEventListener('keydown', (e) => { if (document.activeElement !== box && e.key.length === 1 && !e.ctrlKey && !e.metaKey && /[a-z]/i.test(e.key)) light(e.key); });
+keys.forEach((k, i) => (k.onclick = () => { if (i === n) light(CODE[i]); else light('?'); }));
+$('[data-copy]').onclick = async (e) => { const b = e.currentTarget as HTMLElement; try { await navigator.clipboard.writeText(CODE); b.textContent = `Copied ${CODE}`; } catch { b.textContent = `Your code: ${CODE}`; } };
+</script>

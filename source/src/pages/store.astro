@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro'; import Stage from '../components/Stage.astro';
+import { STORE } from '../data';
+---
+<Base page="store" title="Spend your points: MrG (concept demo)" blurb="Points store and viewer profile. Concept demo by Sahil Builds.">
+<Stage show={4} title={['Spend your', 'points']}><p>Earn them in Kick chat, use them right here.</p></Stage>
+<section class="store"><div class="wrap shop">
+  <div><div class="card"><img src="art/mrg.webp" alt="" /><div><h3 class="text-2xl">Dr*****ke</h3><p class="dis num pts" data-pts>2,350</p><p>points</p>
+    <ul><li><span>Leaderboard</span><b>14th</b></li><li><span>Closest hunt guess</span><b>$12 off</b></li><li><span>Shows in a row</span><b>5</b></li></ul></div></div></div>
+  <div class="panel chat" aria-hidden="true"><p class="font-bold">Kick chat</p><ul data-chat></ul></div>
+  <div class="shelf"><h2>On the shelf</h2><ul class="items">{STORE.map((s) => <li><span><b>{s.name}</b><small class="num">{s.cost.toLocaleString('en-US')} points</small></span><button class="btn" data-buy={s.cost} data-cmd={s.cmd} aria-label={`Buy ${s.name}`}>Buy</button></li>)}</ul>
+    <p class="font-semibold min-h-[1.6em]" data-toast aria-live="polite"></p><p class="sample">Sample viewer, chat, items and prices.</p></div>
+</div></section>
+</Base>
+<script>
+import { CHAT } from '../data';
+import { $, all, gsap, calm, count, burstFrom, wait } from '../lib';
+let pts = 2350, i = 0; const el = $('[data-pts]'), box = $('[data-chat]'), card = $('.card'), hues = ['#ff6b8a', '#2bb0e6', '#ffb21f', '#c58bff', '#7dff9b'];
+const afford = () => all('[data-buy]').forEach((b) => ((b as HTMLButtonElement).disabled = +b.dataset.buy! > pts)); afford();
+const say = (n: string, m: string) => { const li = document.createElement('li'), b = document.createElement('b'); b.textContent = n; b.style.color = hues[n.charCodeAt(0) % 5]; li.append(b, ' ' + m); box.append(li); while (box.children.length > 9) box.firstElementChild!.remove(); if (!calm) gsap.from(li, { x: 40, opacity: 0, duration: .25 }); return li; };
+const next = () => { const [n, m] = CHAT[i++ % CHAT.length], li = say(n, m); if (n !== 'Dr*****ke') return; const from = pts; pts += 5; const p = document.createElement('em'); p.textContent = '+5'; li.append(p); count(el, pts, '', .4, from); if (!calm) gsap.fromTo(el, { scale: 1.12 }, { scale: 1, duration: .35, transformOrigin: '0 50%' }); afford(); };
+for (let k = 0; k < 6; k++) next(); if (!calm) setInterval(() => { if (!document.hidden) next(); }, 1700);
+all('[data-buy]').forEach((b) => (b.onclick = async () => {
+  const cost = +b.dataset.buy!, from = pts; pts -= cost; afford(); count(el, pts, '', .7, from);
+  if (!calm) { const a = el.getBoundingClientRect(), z = b.getBoundingClientRect(); for (let k = 0; k < 9; k++) { const c = document.createElement('i'); c.className = 'fly'; document.body.append(c); gsap.fromTo(c, { x: a.left + 60, y: a.top + 30 }, { x: z.left + z.width / 2, duration: .6, delay: k * .05, ease: 'power1.in' }); gsap.to(c, { keyframes: { y: [a.top + 30, Math.min(a.top, z.top) - 90, z.top + 20] }, duration: .6, delay: k * .05, onComplete: () => c.remove() }); } }
+  await wait(900); burstFrom(b, 40, 11); say('Dr*****ke', `!buy ${b.dataset.cmd}`); $('[data-toast]').textContent = `Bought. The bot posts !buy ${b.dataset.cmd} in Kick chat for you.`;
+}));
+if (!calm && matchMedia('(hover:hover)').matches) { const rx = gsap.quickTo(card, 'rotationX', { duration: .4 }), ry = gsap.quickTo(card, 'rotationY', { duration: .4 }); gsap.set(card, { transformPerspective: 900 }); card.onpointermove = (e) => { const r = card.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - .5) * 16); rx(((e.clientY - r.top) / r.height - .5) * -12); }; card.onpointerleave = () => { rx(0); ry(0); }; }
+</script>

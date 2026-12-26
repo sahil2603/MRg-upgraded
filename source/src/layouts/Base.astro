@@ -1,0 +1,53 @@
+---
+import '../styles/global.css';
+import { PAGES, LINKS, CODE } from '../data';
+const { title, page, blurb } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={blurb} />
+<meta name="robots" content="noindex" />
+<link rel="preload" as="font" type="font/woff2" href="fonts/dela.woff2" crossorigin />
+<slot name="head" />
+<style is:inline>
+@font-face{font-family:"Dela Gothic One";src:url(fonts/dela.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Onest;src:url(fonts/onest.woff2) format("woff2");font-weight:100 900;font-display:swap}
+</style>
+<script is:inline>try{var d=document.documentElement;if(sessionStorage.live==='1')d.classList.add('live');if(sessionStorage.still==='1')d.classList.add('still')}catch(e){}</script>
+</head>
+<body data-page={page}>
+<header class="nav">
+  <div class="wrap flex items-center gap-6 h-16">
+    <a href="./" class="dis text-2xl mr-auto">MrG</a>
+    <nav class="main" aria-label="Main">{PAGES.map((p) => <a href={p.href} aria-current={p.key === page ? 'page' : undefined}>{p.name}</a>)}</nav>
+    <a class="pill" href={LINKS.kick}><i></i><span data-status>Offline</span></a>
+    <a class="join" href="join.html">Join with {CODE}</a>
+  </div>
+</header>
+<main><slot /></main>
+<footer>
+  <div class="wrap grid md:grid-cols-2 gap-8 py-12">
+    <div><p class="dis text-3xl">MrG</p>
+      <p class="mt-4 flex flex-wrap gap-5 font-semibold"><a href={LINKS.kick}>Kick</a><a href={LINKS.discord}>Discord</a><a href={LINKS.x}>X</a><a href={LINKS.ig}>Instagram</a></p>
+      <button class="still-btn" data-still>Turn animations off</button></div>
+    <div class="text-[15px]"><p><b>18+ only.</b> Only gamble with money you can afford to lose. Free help: <a class="underline" href="https://www.begambleaware.org/">BeGambleAware.org</a>. MrG is an independent affiliate and does not run any gambling service.</p>
+      <p class="mt-4">This is a concept demo by <a class="underline" href="https://www.sahilbuilds.com/">Sahil Builds</a>, not MrG's official site.</p></div>
+  </div>
+</footer>
+{page === 'home' && <button class="remote" data-live aria-pressed="false"><i></i><span><small>Demo switch</small><b data-livetxt>Go live</b></span></button>}
+<script>
+import { $, all, calm, isLive, session, burst, onView, gsap } from '../lib';
+const sw = $('[data-live]'); // the demo switch sits on the homepage; the state carries to every page
+const show = () => { const on = isLive(); document.documentElement.classList.toggle('live', on); $('[data-status]').textContent = on ? 'Live' : 'Offline'; if (sw) { $('[data-livetxt]').textContent = on ? 'End stream' : 'Go live'; sw.setAttribute('aria-pressed', String(on)); } };
+show();
+if (sw) sw.onclick = () => { session('live', isLive() ? '0' : '1'); show(); if (isLive()) burst(innerWidth / 2, innerHeight * .6, 90, 20); dispatchEvent(new Event('live')); };
+const st = $('[data-still]'); if (session('still') === '1') st.textContent = 'Turn animations on';
+st.onclick = () => { session('still', session('still') === '1' ? '0' : '1'); location.reload(); };
+if (!calm) all('main section:not(.stage) h2').forEach((h) => { gsap.set(h, { opacity: 0 }); onView(h, () => gsap.fromTo(h, { scale: 1.35, rotation: -3, opacity: 0, transformOrigin: '0 60%' }, { scale: 1, rotation: 0, opacity: 1, duration: .38, ease: 'power4.in', clearProps: 'all' }), .1); });
+</script>
+</body>
+</html>

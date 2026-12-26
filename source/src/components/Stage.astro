@@ -1,0 +1,15 @@
+---
+// A short studio header for inner pages. show: which day's studio to use.
+const { show, title } = Astro.props;
+---
+<section class="stage head" data-stage={show}>
+  <div class="set" aria-hidden="true"><div class="l"></div><div class="r"></div></div>
+  <canvas class="air" aria-hidden="true"></canvas>
+  <div class="fade" aria-hidden="true"></div>
+  <div class="hbox"><h1 class="poster">{title.map((l: string) => <span>{l}</span>)}</h1><div class="sub"><slot /></div></div>
+</section>
+<script>
+import { $, dress, calm, gsap } from '../lib';
+const s = $('[data-stage]'), go = () => dress(s, +s.dataset.stage!); go(); addEventListener('live', go);
+if (!calm) { gsap.fromTo('.head .poster span', { scale: 1.9, opacity: 0 }, { scale: 1, opacity: 1, duration: .36, ease: 'power4.in', stagger: .12, delay: .15 }); gsap.from('.head .sub', { opacity: 0, y: 16, delay: .7, duration: .4 }); }
+</script>

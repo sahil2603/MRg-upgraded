@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro'; import Stage from '../components/Stage.astro';
+import { BOARD } from '../data';
+const usd = (n: number) => '$' + n.toLocaleString('en-US');
+---
+<Base page="board" title="MrG's $2,500 leaderboard (concept demo)" blurb="MrG's monthly leaderboard as a race. Concept demo by Sahil Builds.">
+<Stage show={3} title={['The $2,500', 'race']}><p>Ends in <b class="num" data-month></b></p></Stage>
+<section class="board"><div class="wrap">
+  <div class="flex flex-wrap justify-between items-center gap-5"><p class="dis num daylab" data-day>Day 26</p><button class="btn" data-replay>Replay the month</button></div>
+  <ol class="race">{BOARD.map(([n, w, p], i) => (
+    <li style={`top:${i * 68}px`} data-w={w}><span class="dis pos">{i + 1}</span>
+      <div class="lane"><div class="bar"></div><div class="who"><b>{n}</b><span class="num"><span data-v>{usd(w)}</span><em>{i ? `, ${usd(BOARD[i - 1][1] - w)} behind ${BOARD[i - 1][0]}` : ', out in front'}</em></span></div></div></li>))}
+    {BOARD.map(([, , p], i) => <li class="prize dis num" aria-label={`Place ${i + 1} wins ${usd(p)}`} style={`top:${i * 68}px`}>{usd(p)}</li>)}</ol>
+  <p class="sample mt-6">Final standings copied from mrg.gg on 26 December 2026. The day-by-day replay is illustrative. 11th to 15th each win $15.</p>
+</div></section>
+</Base>
+<script>
+import { $, all, usd, gsap, calm, split, onView, burstFrom } from '../lib';
+const rows = all('.race li[data-w]').map((el, i) => ({ el, w: +el.dataset.w!, k: [2.1, .8, 1.4, .55, 1.1, 1.7, .5, 1.25, .75, .9][i], y: i * 68, v: 0 })), lab = $('[data-day]'), btn = $<HTMLButtonElement>('[data-replay]');
+const draw = (t: number, snap: boolean) => {
+  rows.forEach((r) => (r.v = r.w * t ** r.k)); const ord = [...rows].sort((a, b) => b.v - a.v), top = ord[0].v || 1;
+  ord.forEach((r, i) => { const to = i * 68; r.y = snap ? to : r.y + (to - r.y) * .16; r.el.style.top = '0'; r.el.style.transform = `translateY(${r.y}px)`; r.el.style.zIndex = String(20 - i); r.el.classList.toggle('one', i === 0); r.el.classList.toggle('top', i < 3); $('.pos', r.el).textContent = String(i + 1); $('.bar', r.el).style.transform = `scaleX(${r.v / top})`; $('[data-v]', r.el).textContent = usd(r.v); });
+  lab.textContent = `Day ${Math.max(1, Math.round(t * 26))}`;
+};
+draw(1, true);
+const play = () => { if (calm) return; btn.disabled = true; $('.race').classList.add('run'); const o = { t: .02 }; gsap.to(o, { t: 1, duration: 8, ease: 'none', onUpdate: () => draw(o.t, false), onComplete: () => { let n = 0; const settle = () => { draw(1, n++ > 40); if (n < 43) requestAnimationFrame(settle); }; settle(); $('.race').classList.remove('run'); btn.disabled = false; burstFrom(rows[0].el, 80, 16); } }); };
+btn.onclick = play; onView($('.race'), play, .2);
+const m = () => { const n = new Date(), [d, h, i, s] = split(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1) - +n); $('[data-month]').textContent = `${d}d ${h}h ${i}m ${s}s`; }; m(); setInterval(m, 1000);
+</script>
