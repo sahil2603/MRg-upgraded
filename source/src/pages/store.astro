@@ -13,7 +13,7 @@ import { STORE } from '../data';
 </div></section>
 </Base>
 <script>
-import { CHAT } from '../data';
+import { CHAT, COINS } from '../data';
 import { $, all, gsap, calm, count, burstFrom, wait } from '../lib';
 let pts = 2350, i = 0; const el = $('[data-pts]'), box = $('[data-chat]'), card = $('.card'), hues = ['#ff6b8a', '#2bb0e6', '#ffb21f', '#c58bff', '#7dff9b'];
 const afford = () => all('[data-buy]').forEach((b) => ((b as HTMLButtonElement).disabled = +b.dataset.buy! > pts)); afford();
@@ -22,7 +22,7 @@ const next = () => { const [n, m] = CHAT[i++ % CHAT.length], li = say(n, m); if 
 for (let k = 0; k < 6; k++) next(); if (!calm) setInterval(() => { if (!document.hidden) next(); }, 1700);
 all('[data-buy]').forEach((b) => (b.onclick = async () => {
   const cost = +b.dataset.buy!, from = pts; pts -= cost; afford(); count(el, pts, '', .7, from);
-  if (!calm) { const a = el.getBoundingClientRect(), z = b.getBoundingClientRect(); for (let k = 0; k < 9; k++) { const c = document.createElement('i'); c.className = 'fly'; document.body.append(c); gsap.fromTo(c, { x: a.left + 60, y: a.top + 30 }, { x: z.left + z.width / 2, duration: .6, delay: k * .05, ease: 'power1.in' }); gsap.to(c, { keyframes: { y: [a.top + 30, Math.min(a.top, z.top) - 90, z.top + 20] }, duration: .6, delay: k * .05, onComplete: () => c.remove() }); } }
+  if (!calm) { const a = el.getBoundingClientRect(), z = b.getBoundingClientRect(); for (let k = 0; k < 9; k++) { const c = document.createElement('i'); c.className = 'fly'; c.style.backgroundImage = `url(coins/${COINS[k]}.svg)`; document.body.append(c); gsap.fromTo(c, { x: a.left + 60, y: a.top + 30 }, { x: z.left + z.width / 2, duration: .6, delay: k * .05, ease: 'power1.in' }); gsap.to(c, { keyframes: { y: [a.top + 30, Math.min(a.top, z.top) - 90, z.top + 20] }, duration: .6, delay: k * .05, onComplete: () => c.remove() }); } }
   await wait(900); burstFrom(b, 40, 11); say('Dr*****ke', `!buy ${b.dataset.cmd}`); $('[data-toast]').textContent = `Bought. The bot posts !buy ${b.dataset.cmd} in Kick chat for you.`;
 }));
 if (!calm && matchMedia('(hover:hover)').matches) { const rx = gsap.quickTo(card, 'rotationX', { duration: .4 }), ry = gsap.quickTo(card, 'rotationY', { duration: .4 }); gsap.set(card, { transformPerspective: 900 }); card.onpointermove = (e) => { const r = card.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - .5) * 16); rx(((e.clientY - r.top) / r.height - .5) * -12); }; card.onpointerleave = () => { rx(0); ry(0); }; }

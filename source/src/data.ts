@@ -62,3 +62,9 @@ export const RIG: Record<string, { screens: P[][]; tubes: number[][]; cones: num
 };
 // Tuesday's painted wheels: centre, half axes, tilt.
 export const WHEELS = [[141, 509, 88, 114, 144], [1537, 463, 101, 134, 37.7]];
+
+// Coins used in bursts, the store and the lossback demo: public/coins/<name>.svg. The sixth one (usdt) is the coin that comes back.
+export const COINS = ['btc', 'eth', 'sol', 'ltc', 'doge', 'usdt', 'bnb', 'xrp', 'trx', 'btc'];
+
+// Full address, needed by link previews. Change this if the site moves to its own domain. Bump ?v= in Base.astro when og.jpg changes.
+export const SITE = 'https://sahil2603.github.io/MRg-upgraded/';

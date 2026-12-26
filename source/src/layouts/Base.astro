@@ -1,7 +1,9 @@
 ---
 import '../styles/global.css';
 import { PAGES, LINKS, CODE } from '../data';
+import { SITE } from '../data';
 const { title, page, blurb } = Astro.props;
+const url = SITE + (page === 'home' ? '' : page === 'board' ? 'leaderboard.html' : page + '.html');
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -11,6 +13,18 @@ const { title, page, blurb } = Astro.props;
 <title>{title}</title>
 <meta name="description" content={blurb} />
 <meta name="robots" content="noindex" />
+<meta name="theme-color" content="#10031a" />
+<link rel="icon" type="image/png" sizes="96x96" href="favicon.png" data-icon />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content={url} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={blurb} />
+<meta property="og:image" content={SITE + 'og.jpg?v=1'} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content={SITE + 'og.jpg?v=1'} />
 <link rel="preload" as="font" type="font/woff2" href="fonts/dela.woff2" crossorigin />
 <slot name="head" />
 <style is:inline>
@@ -21,6 +35,7 @@ const { title, page, blurb } = Astro.props;
 </head>
 <body data-page={page}>
 <header class="nav">
+  <div class="beam" aria-hidden="true"><i></i></div><span class="tip" aria-hidden="true"></span>
   <div class="wrap flex items-center gap-6 h-16">
     <a href="./" class="dis text-2xl mr-auto">MrG</a>
     <nav class="main" aria-label="Main">{PAGES.map((p) => <a href={p.href} aria-current={p.key === page ? 'page' : undefined}>{p.name}</a>)}</nav>
@@ -38,12 +53,17 @@ const { title, page, blurb } = Astro.props;
       <p class="mt-4">This is a concept demo by <a class="underline" href="https://www.sahilbuilds.com/">Sahil Builds</a>, not MrG's official site.</p></div>
   </div>
 </footer>
+<button class="up" data-up aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M12 21V4M4 12l8-8 8 8" /></svg></button>
 {page === 'home' && <button class="remote" data-live aria-pressed="false"><i></i><span><small>Demo switch</small><b data-livetxt>Go live</b></span></button>}
 <script>
-import { $, all, calm, isLive, session, burst, onView, gsap } from '../lib';
+import { $, all, calm, isLive, session, burst, burstFrom, onView, gsap } from '../lib';
 const sw = $('[data-live]'); // the demo switch sits on the homepage; the state carries to every page
-const show = () => { const on = isLive(); document.documentElement.classList.toggle('live', on); $('[data-status]').textContent = on ? 'Live' : 'Offline'; if (sw) { $('[data-livetxt]').textContent = on ? 'End stream' : 'Go live'; sw.setAttribute('aria-pressed', String(on)); } };
+const show = () => { const on = isLive(); document.documentElement.classList.toggle('live', on); $<HTMLLinkElement>('[data-icon]').href = on ? 'favicon-live.png' : 'favicon.png'; $('[data-status]').textContent = on ? 'Live' : 'Offline'; if (sw) { $('[data-livetxt]').textContent = on ? 'End stream' : 'Go live'; sw.setAttribute('aria-pressed', String(on)); } };
 show();
+const nav = $('.nav'), up = $('[data-up]');
+const scrolled = () => { const max = document.documentElement.scrollHeight - innerHeight; nav.style.setProperty('--p', String(max > 0 ? Math.min(1, scrollY / max) : 0)); up.classList.toggle('on', scrollY > 500); };
+scrolled(); addEventListener('scroll', scrolled, { passive: true }); addEventListener('resize', scrolled);
+up.onclick = () => { burstFrom(up, 16, 10); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); };
 if (sw) sw.onclick = () => { session('live', isLive() ? '0' : '1'); show(); if (isLive()) burst(innerWidth / 2, innerHeight * .6, 90, 20); dispatchEvent(new Event('live')); };
 const st = $('[data-still]'); if (session('still') === '1') st.textContent = 'Turn animations on';
 st.onclick = () => { session('still', session('still') === '1' ? '0' : '1'); location.reload(); };

@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { SHOWS, RIG, WHEELS } from './data';
+import { SHOWS, RIG, WHEELS, COINS } from './data';
 export const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
 export const all = (s: string, r: ParentNode = document) => [...r.querySelectorAll<HTMLElement>(s)];
 const store = (k: string, v?: string) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch {} return null; };
@@ -89,19 +89,20 @@ const motes = (stage: HTMLElement, kind: string, _a: string) => {
 };
 
 /* ---------- coin and confetti bursts, over everything ---------- */
-type B = { x: number; y: number; vx: number; vy: number; s: number; r: number; w: number; c: string; coin: boolean; life: number };
+type B = { x: number; y: number; vx: number; vy: number; s: number; r: number; w: number; c: string; coin: boolean; f: number; life: number };
+const faces = COINS.map((c) => { const i = new Image(); i.src = `coins/${c}.svg`; return i; });
 let bits: B[] = [], over: HTMLCanvasElement | undefined;
 export const burst = (x: number, y: number, n = 40, power = 13, coins = true) => {
   if (calm) return;
   const cols = ['#d9ff2f', '#f23cff', '#2bb0e6', '#ff1f2e', '#fbf4ff'];
-  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.7, v = power * (.35 + Math.random() * .85); bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: 5 + Math.random() * 7, r: Math.random() * 6, w: (Math.random() - .5) * .3, c: cols[(Math.random() * 5) | 0], coin: coins && Math.random() < .6, life: 130 }); }
+  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.7, v = power * (.35 + Math.random() * .85); bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: 5 + Math.random() * 7, r: Math.random() * 6, w: (Math.random() - .5) * .3, c: cols[(Math.random() * 5) | 0], coin: coins && Math.random() < .6, f: (Math.random() * faces.length) | 0, life: 130 }); }
   if (over) return;
   over = Object.assign(document.createElement('canvas'), { className: 'over', width: innerWidth, height: innerHeight }); document.body.append(over);
   const g = over.getContext('2d')!; let last = performance.now();
   const step = (t: number) => { const k = Math.min(3, (t - last) / 16.7); last = t; g.clearRect(0, 0, innerWidth, innerHeight);
     bits = bits.filter((b) => (b.life -= k) > 0 && b.y < innerHeight + 30);
     bits.forEach((b) => { b.vy += .34 * k; b.vx *= .99; b.x += b.vx * k; b.y += b.vy * k; b.r += b.w * k; g.save(); g.translate(b.x, b.y); g.globalAlpha = Math.min(1, b.life / 25); g.rotate(b.r);
-      if (b.coin) { g.scale(Math.cos(t / 90 + b.s), 1); g.fillStyle = '#10031a'; g.beginPath(); g.arc(0, 0, b.s + 2.5, 0, 7); g.fill(); g.fillStyle = '#ffc93c'; g.beginPath(); g.arc(0, 0, b.s, 0, 7); g.fill(); g.fillStyle = '#fff0b0'; g.beginPath(); g.arc(-b.s * .2, -b.s * .2, b.s * .45, 0, 7); g.fill(); }
+      if (b.coin) { const q = b.s * 1.75, im = faces[b.f]; g.scale(Math.cos(t / 110 + b.s), 1); if (im.complete && im.naturalWidth) g.drawImage(im, -q, -q, q * 2, q * 2); }
       else { g.fillStyle = b.c; g.fillRect(-b.s, -b.s / 2, b.s * 2, b.s); } g.restore(); });
     if (bits.length) requestAnimationFrame(step); else { over!.remove(); over = undefined; } };
   requestAnimationFrame(step);
